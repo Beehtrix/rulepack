@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## v0.31.3 (2026-12-12)
+
+### Performance Improvements
+
+- **packs**: Refresh each Git URL once per upgrade
+  ([#288](https://github.com/justmatias/rulepack/pull/288),
+  [`329dfd9`](https://github.com/justmatias/rulepack/commit/329dfd9e12c4cbdd5708e09062e0cc7a19140098))
+
+### Refactoring
+
+- **packs**: Separate old pack loading from preview formatting
+  ([#289](https://github.com/justmatias/rulepack/pull/289),
+  [`efa692c`](https://github.com/justmatias/rulepack/commit/efa692cbf9d45e474841e1feb9f130f7685e2757))
+
+
 ## v0.31.2 (2026-12-12)
 
 ### Bug Fixes
