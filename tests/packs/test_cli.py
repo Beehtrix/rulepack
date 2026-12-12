@@ -10,6 +10,8 @@ import pytest
 from rulepack.packs.cli import main
 from tests import publish_source, read_head_commit, write_source
 
+from .helpers import UnbuildablePack
+
 
 def test_lock_pins_the_branch_head_when_a_git_source_is_declared(
     lock_text: str, source_work: Path
@@ -64,25 +66,13 @@ def test_update_previews_selected_rule_changes_when_the_branch_moves(
     consumer: Path,
     source_work: Path,
     tmp_path: Path,
+    read_project_files: Callable[[], list[bytes]],
     run_rulepack: Callable[..., subprocess.CompletedProcess[str]],
 ) -> None:
-    write_source(
-        root=source_work,
-        packs={"python-core": ["sample-error"], "retired": ["sample-warning"]},
-    )
-    publish_source(source_work, tmp_path / "source.git")
-    config = consumer / ".rulepack.toml"
-    config.write_text(
-        config.read_text(encoding="utf-8").replace(
-            '"team/python-core"', '"team/python-core", "team/retired"'
-        ),
-        encoding="utf-8",
-    )
     pinned = run_rulepack("packs", "lock", working_directory=consumer)
     assert pinned.returncode == 0, pinned.stderr
     previous = read_head_commit(source_work)
-    project_files = (config, consumer / "rulepack.lock")
-    before = [path.read_bytes() for path in project_files]
+    before = read_project_files()
 
     write_source(
         root=source_work,
@@ -107,20 +97,37 @@ def test_update_previews_selected_rule_changes_when_the_branch_moves(
         "  team/python-core:",
         "    added: sample-warning",
         "    changed: sample-error",
-        "  team/retired: missing from proposed commit",
-        "    removed: sample-warning",
     ]
-    assert [path.read_bytes() for path in project_files] == before
+    assert read_project_files() == before
 
 
-def test_update_reports_the_selected_pack_missing_when_the_manifest_is_deleted(
+def test_pack_commands_save_nothing_when_the_new_commit_cannot_build_a_selected_pack(
+    *,
+    run_pin_moving_command: Callable[[], subprocess.CompletedProcess[str]],
+    unbuildable_pack: UnbuildablePack,
+    publish_manifest: Callable[[str], None],
+    read_project_files: Callable[[], list[bytes]],
+) -> None:
+    before = read_project_files()
+    publish_manifest(unbuildable_pack.manifest)
+
+    completed = run_pin_moving_command()
+
+    assert completed.returncode == 2
+    assert unbuildable_pack.error in completed.stderr
+    assert not completed.stdout
+    assert read_project_files() == before
+
+
+def test_update_preview_fails_when_the_new_commit_has_no_manifest(
     *,
     locked_consumer: Path,
     source_work: Path,
     tmp_path: Path,
+    read_project_files: Callable[[], list[bytes]],
     run_rulepack: Callable[..., subprocess.CompletedProcess[str]],
 ) -> None:
-    previous = read_head_commit(source_work)
+    before = read_project_files()
     (source_work / "packs.toml").unlink()
     publish_source(source_work, tmp_path / "source.git")
 
@@ -128,12 +135,9 @@ def test_update_reports_the_selected_pack_missing_when_the_manifest_is_deleted(
         "packs", "update", "--dry-run", working_directory=locked_consumer
     )
 
-    assert completed.returncode == 0, completed.stderr
-    assert completed.stdout.splitlines() == [
-        f"team: {previous} -> {read_head_commit(source_work)}",
-        "  team/python-core: missing from proposed commit",
-        "    removed: sample-error",
-    ]
+    assert completed.returncode == 2
+    assert "has no packs.toml" in completed.stderr
+    assert read_project_files() == before
 
 
 def test_update_fails_when_the_named_source_is_not_a_git_source(

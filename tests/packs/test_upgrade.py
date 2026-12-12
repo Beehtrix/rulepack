@@ -197,28 +197,6 @@ def test_upgrade_changes_nothing_when_run_twice(
     assert read_project_files() == before
 
 
-def test_upgrade_saves_nothing_when_a_selected_pack_is_missing(
-    *,
-    source_work: Path,
-    publish_tag: Callable[[str], str],
-    lock_at_ref: Callable[[str], None],
-    read_project_files: Callable[[], list[bytes]],
-    upgrade: Callable[..., subprocess.CompletedProcess[str]],
-) -> None:
-    publish_tag("v1.0.0")
-    lock_at_ref("v1.0.0")
-    write_source(root=source_work, packs={"renamed": ["sample-error"]})
-    publish_tag("v2.0.0")
-    before = read_project_files()
-
-    completed = upgrade()
-
-    assert completed.returncode == 2
-    assert "source 'team' has no pack 'python-core'" in completed.stderr
-    assert not completed.stdout
-    assert read_project_files() == before
-
-
 def test_upgrade_moves_only_the_named_source_when_given_a_name(
     *,
     consumer: Path,

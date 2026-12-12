@@ -9,7 +9,10 @@ from tests import (
     publish_source,
     read_head_commit,
     run_git,
+    write_source,
 )
+
+from .helpers import UnbuildablePack
 
 
 @pytest.fixture
@@ -136,6 +139,61 @@ def _patch_rename_to_fail(monkeypatch: pytest.MonkeyPatch) -> None:
         raise PermissionError("rename denied")
 
     monkeypatch.setattr(Path, "replace", deny)
+
+
+@pytest.fixture(
+    params=[
+        UnbuildablePack(
+            manifest='[packs.renamed]\nchecks = ["sample-error"]\n',
+            error="source 'team' has no pack 'python-core'",
+        ),
+        UnbuildablePack(
+            manifest='[packs.python-core]\nchecks = ["sample-error", "typo-check"]\n',
+            error="pack 'team/python-core' is missing check 'typo-check'",
+        ),
+        UnbuildablePack(
+            manifest='[packs.python-core]\nchecks = ["sample-error", "sample-error"]\n',
+            error="pack 'team/python-core' lists check 'sample-error' twice",
+        ),
+    ],
+    ids=["missing-pack", "missing-check", "repeated-check"],
+)
+def unbuildable_pack(request: pytest.FixtureRequest) -> UnbuildablePack:
+    return request.param
+
+
+@pytest.fixture
+def publish_manifest(
+    *,
+    tmp_path: Path,
+    source_work: Path,
+    source_url: str,  # pylint: disable=unused-argument  # the remote exists first
+) -> Callable[[str], None]:
+    """Push a source commit whose packs.toml is `manifest`."""
+
+    def publish(manifest: str) -> None:
+        write_source(root=source_work, packs={}, manifest=manifest)
+        publish_source(source_work, tmp_path / "source.git")
+
+    return publish
+
+
+@pytest.fixture(
+    params=[["update"], ["update", "--dry-run"], ["upgrade"], ["upgrade", "--dry-run"]],
+    ids=" ".join,
+)
+def run_pin_moving_command(
+    *,
+    request: pytest.FixtureRequest,
+    locked_consumer: Path,
+    run_rulepack: Callable[..., subprocess.CompletedProcess[str]],
+) -> Callable[[], subprocess.CompletedProcess[str]]:
+    """Run a command that moves the pin, in a consumer locked to the current head."""
+
+    def run() -> subprocess.CompletedProcess[str]:
+        return run_rulepack("packs", *request.param, working_directory=locked_consumer)
+
+    return run
 
 
 @pytest.fixture(params=["update", "upgrade"])
