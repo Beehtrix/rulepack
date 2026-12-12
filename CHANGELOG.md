@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v0.31.2 (2026-12-12)
+
+### Bug Fixes
+
+- **lint**: Match scan exclusions consistently across scan modes
+  ([#287](https://github.com/justmatias/rulepack/pull/287),
+  [`6bc104b`](https://github.com/justmatias/rulepack/commit/6bc104bd0ba770daa6675c1357174b1ed636bb12))
+
+- **packs**: Validate combined selections before saving changes
+  ([#286](https://github.com/justmatias/rulepack/pull/286),
+  [`8aeade8`](https://github.com/justmatias/rulepack/commit/8aeade84219986f9347224742bb3ac7541dedb93))
+
+
 ## v0.31.1 (2026-12-12)
 
 ### Bug Fixes
