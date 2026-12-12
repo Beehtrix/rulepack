@@ -177,6 +177,63 @@ def test_upgrade_prints_a_new_pack_when_the_selection_is_a_wildcard(
     ]
 
 
+def test_upgrade_prints_a_removed_pack_when_the_selection_is_a_wildcard(
+    *,
+    consumer: Path,
+    source_work: Path,
+    publish_tag: Callable[[str], str],
+    lock_at_ref: Callable[[str], None],
+    upgrade: Callable[..., subprocess.CompletedProcess[str]],
+) -> None:
+    config = consumer / ".rulepack.toml"
+    config.write_text(
+        config.read_text(encoding="utf-8").replace("team/python-core", "team/*"),
+        encoding="utf-8",
+    )
+    write_source(
+        root=source_work,
+        packs={"python-core": ["sample-error"], "retired": ["sample-warning"]},
+    )
+    old = publish_tag("v1.0.0")
+    lock_at_ref("v1.0.0")
+    write_source(root=source_work, packs={"python-core": ["sample-error"]})
+    new = publish_tag("v2.0.0")
+
+    completed = upgrade("--dry-run")
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout.splitlines() == [
+        f"- team: v1.0.0 ({old}) -> v2.0.0 ({new})",
+        "  - team/python-core:",
+        "    - no rule changes",
+        "  - team/retired: missing from proposed commit",
+        "    - removed: sample-warning",
+    ]
+
+
+def test_upgrade_prints_every_rule_as_added_when_the_old_pin_has_no_manifest(
+    *,
+    source_work: Path,
+    publish_tag: Callable[[str], str],
+    lock_at_ref: Callable[[str], None],
+    upgrade: Callable[..., subprocess.CompletedProcess[str]],
+) -> None:
+    (source_work / "packs.toml").unlink()
+    old = publish_tag("v1.0.0")
+    lock_at_ref("v1.0.0")
+    write_source(root=source_work, packs={"python-core": ["sample-error"]})
+    new = publish_tag("v2.0.0")
+
+    completed = upgrade("--dry-run")
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout.splitlines() == [
+        f"- team: v1.0.0 ({old}) -> v2.0.0 ({new})",
+        "  - team/python-core:",
+        "    - added: sample-error",
+    ]
+
+
 def test_upgrade_changes_nothing_when_run_twice(
     *,
     publish_tag: Callable[[str], str],
