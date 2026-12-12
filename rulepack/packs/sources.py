@@ -201,16 +201,20 @@ def group_selected_packs(config: ResolvedConfig) -> dict[str, list[PackReference
     return by_source
 
 
-def load_packs(config: ResolvedConfig) -> list[Pack]:
-    """The selected packs, fetching a locked commit the cache does not hold."""
+def load_packs(config: ResolvedConfig, lock: Lock | None = None) -> list[Pack]:
+    """The selected packs at the pins in `lock`, or in the lock file by default.
+
+    Fetches a locked commit the cache does not hold, and refuses a pack the source
+    cannot build.
+    """
     by_source = group_selected_packs(config)
     if not by_source:
         return []
-    lock = read_lock(config.lock_file)
+    pins = read_lock(config.lock_file) if lock is None else lock
     packs: list[Pack] = []
     for source, references in by_source.items():
         resolved = resolve_source(
-            name=source, source=config.values.sources[source], lock=lock
+            name=source, source=config.values.sources[source], lock=pins
         )
         catalog = load_source_catalog(resolved.root)
         packs.extend(
@@ -218,3 +222,24 @@ def load_packs(config: ResolvedConfig) -> list[Pack]:
             for reference in expand_pack_references(references, catalog.manifest)
         )
     return packs
+
+
+def load_selected_packs(
+    *, config: ResolvedConfig, references: list[PackReference], lock: Lock
+) -> list[Pack]:
+    """`references` built at the pins in `lock`, as if they were the whole selection."""
+    selection = config.values.model_copy(update={"packs": references})
+    return load_packs(config.model_copy(update={"values": selection}), lock=lock)
+
+
+def load_source_packs(
+    *, config: ResolvedConfig, sources: set[str], lock: Lock
+) -> dict[PackReference, Pack]:
+    """The selected packs of `sources`, built at the pins in `lock`."""
+    references = [
+        reference for reference in config.values.packs if reference.source in sources
+    ]
+    return {
+        pack.reference: pack
+        for pack in load_selected_packs(config=config, references=references, lock=lock)
+    }

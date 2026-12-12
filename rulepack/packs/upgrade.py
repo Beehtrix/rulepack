@@ -1,14 +1,13 @@
 import re
 from typing import NamedTuple
 
-from rulepack.config import GitSource, ResolvedConfig, StrictModel
+from rulepack.config import GitSource, PackReference, ResolvedConfig, StrictModel
 
 from .edits import edit_config, update_refs
 from .fetch import fetch_clone, list_ref_names
 from .lock import Lock, read_lock, write_lock
 from .preview import render_source_changes
-from .selection import validate_pack_selection
-from .sources import group_selected_packs, lock_sources
+from .sources import Pack, group_selected_packs, load_source_packs, lock_sources
 
 VERSION_PATTERN = re.compile(r"v?([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?")
 
@@ -80,7 +79,13 @@ def plan_upgrade(
     )
 
 
-def render_upgrade(*, plan: UpgradePlan, previous: Lock, proposed: Lock) -> str:
+def render_upgrade(
+    *,
+    plan: UpgradePlan,
+    previous: Lock,
+    proposed: Lock,
+    proposed_packs: dict[PackReference, Pack],
+) -> str:
     """The changed sources as a Markdown list, ready for a PR description."""
     selected = group_selected_packs(plan.config)
     lines = [
@@ -92,6 +97,7 @@ def render_upgrade(*, plan: UpgradePlan, previous: Lock, proposed: Lock) -> str:
             references=selected.get(name, []),
             old_entry=previous.sources.get(name),
             new_entry=proposed.sources[name],
+            proposed=proposed_packs,
         )
     ]
     if not lines:
@@ -108,15 +114,14 @@ def upgrade_sources(
     proposed = lock_sources(
         config=plan.config, update=plan.sources, previous=previous, selected_only=True
     )
-    rendered = render_upgrade(plan=plan, previous=previous, proposed=proposed)
+    proposed_packs = load_source_packs(
+        config=plan.config, sources=plan.sources, lock=proposed
+    )
+    rendered = render_upgrade(
+        plan=plan, previous=previous, proposed=proposed, proposed_packs=proposed_packs
+    )
     if dry_run:
         return rendered
-    references = [
-        reference
-        for reference in config.values.packs
-        if reference.source in plan.sources
-    ]
-    validate_pack_selection(config=plan.config, references=references, lock=proposed)
     # Config first: after a crash, a rerun sees the old lock and reports every change.
     if plan.moved_refs:
         edit_config(config, lambda document: update_refs(document, plan.moved_refs))

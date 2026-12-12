@@ -9,14 +9,8 @@ from rulepack.config import (
 )
 
 from .edits import add_selection, edit_config, remove_selection
-from .lock import Lock, read_lock, write_lock
-from .manifest import load_manifest
-from .sources import (
-    expand_pack_references,
-    group_selected_packs,
-    lock_sources,
-    resolve_source,
-)
+from .lock import read_lock, write_lock
+from .sources import load_selected_packs, lock_sources
 
 
 class SourceArgument(GitSource):
@@ -70,23 +64,6 @@ def configure_sources(
     )
 
 
-def validate_pack_selection(
-    *, config: ResolvedConfig, references: list[PackReference], lock: Lock
-) -> None:
-    selected = config.model_copy(
-        update={"values": config.values.model_copy(update={"packs": references})}
-    )
-    grouped = group_selected_packs(selected)
-    for source, packs in grouped.items():
-        resolved = resolve_source(
-            name=source, source=config.values.sources[source], lock=lock
-        )
-        manifest = load_manifest(resolved.root)
-        for reference in expand_pack_references(packs, manifest):
-            if reference.name not in manifest.packs:
-                raise ConfigError(f"source {source!r} has no pack {reference.name!r}")
-
-
 def add_packs(
     *,
     config: ResolvedConfig,
@@ -97,7 +74,7 @@ def add_packs(
     lock = lock_sources(
         config=updated, update=set(), previous=read_lock(config.lock_file)
     )
-    validate_pack_selection(config=updated, references=references, lock=lock)
+    load_selected_packs(config=updated, references=references, lock=lock)
     missing = list(
         dict.fromkeys(
             reference

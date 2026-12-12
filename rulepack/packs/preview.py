@@ -10,13 +10,15 @@ from .sources import (
     expand_pack_references,
     group_selected_packs,
     load_source_catalog,
+    load_source_packs,
     lock_sources,
 )
 
 
-def load_preview_packs(
+def load_previous_packs(
     *, references: list[PackReference], entry: LockEntry | None
 ) -> dict[PackReference, Pack]:
+    """The selected packs at the old pin, skipping any that commit lacks."""
     if entry is None or not references:
         return {}
     root = fetch_commit(entry.git, entry.commit)
@@ -63,6 +65,7 @@ def render_source_changes(
     references: list[PackReference],
     old_entry: LockEntry | None,
     new_entry: LockEntry,
+    proposed: dict[PackReference, Pack],
 ) -> list[str]:
     old_label = old_entry.commit if old_entry else "(unlocked)"
     new_label = new_entry.commit
@@ -70,11 +73,15 @@ def render_source_changes(
         old_label = f"{old_entry.ref} ({old_label})"
         new_label = f"{new_entry.ref} ({new_label})"
     lines = [f"{source}: {old_label} -> {new_label}"]
-    old_packs = load_preview_packs(references=references, entry=old_entry)
-    new_packs = (
-        old_packs
+    new_packs = {
+        reference: pack
+        for reference, pack in proposed.items()
+        if reference.source == source
+    }
+    old_packs = (
+        new_packs
         if old_entry == new_entry
-        else load_preview_packs(references=references, entry=new_entry)
+        else load_previous_packs(references=references, entry=old_entry)
     )
     named = [reference for reference in references if reference.name != ALL_PACKS]
     for reference in dict.fromkeys([*named, *old_packs, *new_packs]):
@@ -97,6 +104,7 @@ def render_update_preview(config: ResolvedConfig, sources: set[str]) -> str:
     proposed = lock_sources(
         config=config, update=sources, previous=previous, selected_only=True
     )
+    proposed_packs = load_source_packs(config=config, sources=sources, lock=proposed)
     lines = []
     for source in sorted(sources):
         lines.extend(
@@ -105,6 +113,7 @@ def render_update_preview(config: ResolvedConfig, sources: set[str]) -> str:
                 references=selected.get(source, []),
                 old_entry=previous.sources.get(source),
                 new_entry=proposed.sources[source],
+                proposed=proposed_packs,
             )
         )
     return "\n".join(lines) + "\n"

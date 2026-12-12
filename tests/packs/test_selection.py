@@ -5,6 +5,8 @@ from pathlib import Path
 
 from tests import publish_source, write_source
 
+from .helpers import UnbuildablePack
+
 
 def test_round_trip_preserves_config_when_managing_pack_selection(
     *,
@@ -276,3 +278,32 @@ def test_remove_keeps_other_pins_when_a_source_becomes_unused(
     assert tomllib.loads(lock.read_text(encoding="utf-8"))["sources"] == {
         "other": pins["other"]
     }
+
+
+def test_add_preserves_files_when_the_source_cannot_build_the_pack(
+    *,
+    fresh_repository: Path,
+    source_url: str,
+    unbuildable_pack: UnbuildablePack,
+    publish_manifest: Callable[[str], None],
+    run_rulepack: Callable[..., subprocess.CompletedProcess[str]],
+) -> None:
+    publish_manifest(unbuildable_pack.manifest)
+    config = fresh_repository / ".rulepack.toml"
+    lock = fresh_repository / "rulepack.lock"
+    assert not config.exists()
+    assert not lock.exists()
+
+    added = run_rulepack(
+        "packs",
+        "add",
+        "team/python-core",
+        "--source",
+        f"team={source_url}@main",
+        working_directory=fresh_repository,
+    )
+
+    assert added.returncode == 2
+    assert unbuildable_pack.error in added.stderr
+    assert not config.exists()
+    assert not lock.exists()
