@@ -2,6 +2,43 @@
 
 <!-- version list -->
 
+## v0.31.1 (2026-12-12)
+
+### Bug Fixes
+
+- **packs**: Build every proposed selection through load_packs
+  ([#252](https://github.com/justmatias/rulepack/pull/252),
+  [`cd02666`](https://github.com/justmatias/rulepack/commit/cd0266647cca90c1bd5d362cb98a91fdd06f926b))
+
+### Chores
+
+- Re-run the checks after the title fix ([#252](https://github.com/justmatias/rulepack/pull/252),
+  [`cd02666`](https://github.com/justmatias/rulepack/commit/cd0266647cca90c1bd5d362cb98a91fdd06f926b))
+
+- **packs**: Upgrade rule sources ([#268](https://github.com/justmatias/rulepack/pull/268),
+  [`813fdc6`](https://github.com/justmatias/rulepack/commit/813fdc6017e6e2a12d86bdf560addaba5388ea19))
+
+### Refactoring
+
+- **config**: Distinguish setting origins from pack sources
+  ([#268](https://github.com/justmatias/rulepack/pull/268),
+  [`813fdc6`](https://github.com/justmatias/rulepack/commit/813fdc6017e6e2a12d86bdf560addaba5388ea19))
+
+- **packs**: Centralize config edits for add, remove and upgrade
+  ([#266](https://github.com/justmatias/rulepack/pull/266),
+  [`4b7aeb5`](https://github.com/justmatias/rulepack/commit/4b7aeb55c7ea41286fd5ec7462d26d654074f712))
+
+- **sgconfig**: Share checks lookup between lint and packs
+  ([#267](https://github.com/justmatias/rulepack/pull/267),
+  [`ba349ef`](https://github.com/justmatias/rulepack/commit/ba349ef78d55fa9be2b3b5f93e44d82626cebb8f))
+
+### Testing
+
+- **packs**: Cover the preview's old-pin and wildcard paths
+  ([#252](https://github.com/justmatias/rulepack/pull/252),
+  [`cd02666`](https://github.com/justmatias/rulepack/commit/cd0266647cca90c1bd5d362cb98a91fdd06f926b))
+
+
 ## v0.31.0 (2026-12-12)
 
 ### Bug Fixes
