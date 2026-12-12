@@ -9,11 +9,12 @@ from .version import PrintVersion
 logger = logging.getLogger(__name__)
 
 COMMANDS = {
-    "config": "rulepack.config_cli",
+    "config": "rulepack.config.cli",
     "hook": "rulepack.hook.cli",
     "init": "rulepack.init.cli",
     "lint": "rulepack.lint.cli",
     "packs": "rulepack.packs.cli",
+    "test": "rulepack.lint.verify_cli",
     "version": "rulepack.version.cli",
 }
 

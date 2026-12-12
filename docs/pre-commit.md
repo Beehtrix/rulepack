@@ -5,10 +5,10 @@
 ```yaml
 repos:
   - repo: https://github.com/justmatias/rulepack
-    rev: v0.30.1   # a release tag; init writes the installed version
+    rev: v0.31.0   # a release tag; init writes the installed version
     hooks:
       - id: rulepack-lint    # ast-grep scan of the staged files; warnings fail too
-      - id: rulepack-rules   # the rule tests, when a YAML file changes
+      - id: rulepack-rules   # rulepack test, when a rule, config or lock changes
 ```
 
 Then install pre-commit, if you don't have it, and the hooks:
@@ -20,8 +20,8 @@ pre-commit install
 
 | Hook | Runs | When |
 | --- | --- | --- |
-| `rulepack-lint` | `rulepack lint --only scan --files` on the staged files | every commit |
-| `rulepack-rules` | `rulepack lint --only test` | a staged `.yml` or `.yaml` file |
+| `rulepack-lint` | `rulepack lint --files` on the staged files | every commit |
+| `rulepack-rules` | `rulepack test` | a staged YAML or TOML file, or `rulepack.lock` |
 
 The first run fetches the locked commits into the cache, so it needs network access once.
 

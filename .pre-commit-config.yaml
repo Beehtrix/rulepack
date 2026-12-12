@@ -1,5 +1,9 @@
 # tests/fixtures/ is a sample repo with deliberate violations for the checks to
 # catch, so the Python linters skip it.
+# `pre-commit install` also installs the commit-msg hook that checks commit subjects.
+default_install_hook_types: [pre-commit, commit-msg]
+# Without this, hooks with no stages also run on the commit message.
+default_stages: [pre-commit]
 repos:
   - repo: https://github.com/abravalheri/validate-pyproject
     rev: 'v0.27'
@@ -22,6 +26,17 @@ repos:
     rev: v8.30.0
     hooks:
       - id: gitleaks
+
+  # Checks the message against .commitlintrc.yaml. The PR title workflow runs
+  # this hook too, so commits and titles follow one rule.
+  - repo: https://github.com/alessandrojcm/commitlint-pre-commit-hook
+    rev: v9.27.0
+    hooks:
+      - id: commitlint
+        stages: [commit-msg]
+        # Lint the file pre-commit passes, not .git/COMMIT_EDITMSG.
+        pass_filenames: true
+        additional_dependencies: ['@commitlint/config-conventional@21.3.0']
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: 'v0.17.7'
@@ -82,6 +97,7 @@ repos:
           - types-pyyaml==6.0.12.20261122
 
   # rulepack lints itself with this checkout's code and the packs in .rulepack.toml.
+  # CI skips rulepack-lint and rulepack-rules here and runs them in the rulepack job.
   - repo: local
     hooks:
       - id: import-linter
@@ -92,13 +108,13 @@ repos:
         always_run: true
       - id: rulepack-lint
         name: rulepack lint (ast-grep scan of the staged files)
-        entry: uv run --frozen rulepack lint --only scan --files
+        entry: uv run --frozen rulepack lint --files
         language: system
         types: [python]
       # The pack rules change only with the pin; the fixtures must still trip them.
       - id: rulepack-rules
-        name: rulepack rules (rule tests and invalid fixtures)
-        entry: uv run --frozen rulepack lint --only test fixtures
+        name: rulepack test (rule tests and invalid fixtures)
+        entry: uv run --frozen rulepack test
         language: system
         pass_filenames: false
         files: ^(\.rulepack\.toml|rulepack\.lock|tests/fixtures/invalid/.*)$

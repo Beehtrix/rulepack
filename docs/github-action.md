@@ -1,6 +1,6 @@
 # GitHub Actions
 
-`rulepack init --ci github` writes this workflow (shortened here). It runs full lint once on pushes and pull requests. Scan findings fail lint at every severity.
+`rulepack init --ci github` writes this workflow (shortened here). It runs full lint, then tests the checks, on pushes and pull requests. Scan findings fail lint at every severity.
 
 ```yaml
 on:
@@ -14,7 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-      - run: uvx --from git+https://github.com/justmatias/rulepack@v0.30.1 rulepack lint
+      - run: uvx --from git+https://github.com/justmatias/rulepack@v0.31.0 rulepack lint
+      - run: uvx --from git+https://github.com/justmatias/rulepack@v0.31.0 rulepack test
 ```
 
 The same `uvx` command works on any CI provider. To scan only the files a pull request changed, check out with `fetch-depth: 0` and add `--changed --base-ref origin/${{ github.base_ref }}` ([`rulepack lint`](reference.md#rulepack-lint)).
@@ -30,7 +31,7 @@ Add `--sarif rulepack.sarif` to also write the scan's native SARIF report. Findi
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-      - run: uvx --from git+https://github.com/justmatias/rulepack@v0.30.1 rulepack lint --sarif rulepack.sarif
+      - run: uvx --from git+https://github.com/justmatias/rulepack@v0.31.0 rulepack lint --sarif rulepack.sarif
       - uses: github/codeql-action/upload-sarif@v4
         if: ${{ !cancelled() }}
         with:

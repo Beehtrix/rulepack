@@ -2,6 +2,106 @@
 
 <!-- version list -->
 
+## v0.31.0 (2026-12-12)
+
+### Bug Fixes
+
+- **hooks**: Run rulepack test when the config or lock changes
+  ([#265](https://github.com/justmatias/rulepack/pull/265),
+  [`c0ef3e0`](https://github.com/justmatias/rulepack/commit/c0ef3e015f57fa703c8c534206b9a748d9cb61ff))
+
+### Chores
+
+- **lint**: Run mstack's python-review pack on rulepack
+  ([#260](https://github.com/justmatias/rulepack/pull/260),
+  [`4738bd5`](https://github.com/justmatias/rulepack/commit/4738bd5a24e9695cff4a7b52b04fdef06a9d0f23))
+
+### Continuous Integration
+
+- Let the SARIF format check pass when the scan has findings
+  ([#257](https://github.com/justmatias/rulepack/pull/257),
+  [`0861735`](https://github.com/justmatias/rulepack/commit/0861735b745c1cae11f6ddc5fe48a392a757d80b))
+
+- Run rulepack on itself in one job with cached pack sources
+  ([#262](https://github.com/justmatias/rulepack/pull/262),
+  [`a1eaf7e`](https://github.com/justmatias/rulepack/commit/a1eaf7e2bc0c75cc0380644f9fbb9c0d9f670330))
+
+- **hooks**: Check commit subjects with a commit-msg hook
+  ([#264](https://github.com/justmatias/rulepack/pull/264),
+  [`500b56d`](https://github.com/justmatias/rulepack/commit/500b56d9a83fa70d11874d946b50e91cfe0bcf71))
+
+- **hooks**: Lint commit messages and PR titles with commitlint
+  ([#264](https://github.com/justmatias/rulepack/pull/264),
+  [`500b56d`](https://github.com/justmatias/rulepack/commit/500b56d9a83fa70d11874d946b50e91cfe0bcf71))
+
+- **hooks**: Lint commit messages with commitlint instead of commitizen
+  ([#264](https://github.com/justmatias/rulepack/pull/264),
+  [`500b56d`](https://github.com/justmatias/rulepack/commit/500b56d9a83fa70d11874d946b50e91cfe0bcf71))
+
+- **pr-title**: Check PR titles with the commitlint hook
+  ([#264](https://github.com/justmatias/rulepack/pull/264),
+  [`500b56d`](https://github.com/justmatias/rulepack/commit/500b56d9a83fa70d11874d946b50e91cfe0bcf71))
+
+- **release**: Reject pull requests that edit release-owned files
+  ([#259](https://github.com/justmatias/rulepack/pull/259),
+  [`42fd169`](https://github.com/justmatias/rulepack/commit/42fd1698c72d2c4e17521dd89bca3c8b4387d8af))
+
+### Documentation
+
+- **agents**: Add an agent guide for contributors
+  ([#253](https://github.com/justmatias/rulepack/pull/253),
+  [`a35ccf9`](https://github.com/justmatias/rulepack/commit/a35ccf96c781896c65ee65f126df8b3403346285))
+
+- **agents**: Add pydantic and test review rules
+  ([#255](https://github.com/justmatias/rulepack/pull/255),
+  [`79bed8c`](https://github.com/justmatias/rulepack/commit/79bed8cfd6e0ba705032726a04abfbe610130daa))
+
+- **agents**: Add review and pull request skills for contributors
+  ([#254](https://github.com/justmatias/rulepack/pull/254),
+  [`5682246`](https://github.com/justmatias/rulepack/commit/56822466eb6de18a7ba2da0a5a577fe31ada136a))
+
+- **agents**: Add review rules a reviewer checks by hand
+  ([#253](https://github.com/justmatias/rulepack/pull/253),
+  [`a35ccf9`](https://github.com/justmatias/rulepack/commit/a35ccf96c781896c65ee65f126df8b3403346285))
+
+- **agents**: Drop stale .cursor rules claim from diff-review
+  ([#256](https://github.com/justmatias/rulepack/pull/256),
+  [`b2714de`](https://github.com/justmatias/rulepack/commit/b2714defc52aa5ec7cb26cf16b3d9f42e0f5d89c))
+
+- **agents**: Move the contributor skills to .agents
+  ([#254](https://github.com/justmatias/rulepack/pull/254),
+  [`5682246`](https://github.com/justmatias/rulepack/commit/56822466eb6de18a7ba2da0a5a577fe31ada136a))
+
+- **agents**: Point the agent guide at CONTRIBUTING for shared rules
+  ([#258](https://github.com/justmatias/rulepack/pull/258),
+  [`3b195af`](https://github.com/justmatias/rulepack/commit/3b195afbbf15b49fcb177b9377051874d33ef571))
+
+- **specs**: Remove the planned-work specs and their links
+  ([#253](https://github.com/justmatias/rulepack/pull/253),
+  [`a35ccf9`](https://github.com/justmatias/rulepack/commit/a35ccf96c781896c65ee65f126df8b3403346285))
+
+### Features
+
+- **cli**: Move rule tests and fixtures to rulepack test
+  ([#265](https://github.com/justmatias/rulepack/pull/265),
+  [`c0ef3e0`](https://github.com/justmatias/rulepack/commit/c0ef3e015f57fa703c8c534206b9a748d9cb61ff))
+
+### Refactoring
+
+- Make internal signatures keyword-only ([#260](https://github.com/justmatias/rulepack/pull/260),
+  [`4738bd5`](https://github.com/justmatias/rulepack/commit/4738bd5a24e9695cff4a7b52b04fdef06a9d0f23))
+
+- **config**: Move the config command into the config package
+  ([#263](https://github.com/justmatias/rulepack/pull/263),
+  [`894ac04`](https://github.com/justmatias/rulepack/commit/894ac0405fb7e23146c545704ac216b3626ca006))
+
+### Testing
+
+- Make test, fixture and helper signatures keyword-only
+  ([#260](https://github.com/justmatias/rulepack/pull/260),
+  [`4738bd5`](https://github.com/justmatias/rulepack/commit/4738bd5a24e9695cff4a7b52b04fdef06a9d0f23))
+
+
 ## v0.30.1 (2026-12-12)
 
 ### Bug Fixes
