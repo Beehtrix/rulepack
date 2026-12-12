@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v0.31.4 (2026-12-12)
+
+### Bug Fixes
+
+- **packs**: Let repaired packs replace unbuildable pins
+  ([#291](https://github.com/justmatias/rulepack/pull/291),
+  [`228483f`](https://github.com/justmatias/rulepack/commit/228483f91b8445ef7b41d859d9479705aae93a5f))
+
+
 ## v0.31.3 (2026-12-12)
 
 ### Performance Improvements
