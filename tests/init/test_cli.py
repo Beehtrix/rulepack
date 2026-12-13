@@ -556,7 +556,7 @@ def test_init_finishes_the_lock_when_rerun_after_a_failed_fetch(
     assert "[sources.team]" in (fresh_repository / "rulepack.lock").read_text()
 
 
-def test_init_names_a_pack_source_that_is_not_declared_before_writing_anything(
+def test_init_names_an_undeclared_pack_source_when_it_would_write_a_workflow(
     run_init: Callable[..., subprocess.CompletedProcess[str]], git_repository: Path
 ) -> None:
     completed = run_init("--yes", "--pack", "missing/core", "--ci", "github")
@@ -566,7 +566,7 @@ def test_init_names_a_pack_source_that_is_not_declared_before_writing_anything(
     assert read_tree(git_repository) == {}
 
 
-def test_init_dry_run_names_the_same_missing_source(
+def test_init_names_an_undeclared_pack_source_when_it_is_a_dry_run(
     run_init: Callable[..., subprocess.CompletedProcess[str]], git_repository: Path
 ) -> None:
     completed = run_init(
