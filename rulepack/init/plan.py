@@ -13,12 +13,14 @@ from pydantic import Field
 
 from rulepack.config import (
     CONFIG_FILE_NAME,
+    ConfigError,
     GitSource,
     PackReference,
+    ResolvedConfig,
     StrictModel,
     resolve_config,
 )
-from rulepack.packs import SourceArgument
+from rulepack.packs import SourceArgument, configure_sources, group_selected_packs
 
 logger = logging.getLogger(__name__)
 
@@ -58,7 +60,6 @@ class InitOptions(StrictModel):
     packs: list[PackReference] = Field(
         default_factory=list, description="The --pack arguments."
     )
-    selects_packs: bool = Field(description="Whether --pack selects any packs.")
     pre_commit: bool = Field(description="Add the rulepack pre-commit hooks.")
     ci: Literal["github"] | None = Field(description="The CI workflow to write.")
     poe: bool = Field(description="Add the rulepack poe tasks.")
@@ -257,38 +258,41 @@ def plan_poe_tasks(root: Path) -> PlannedFile:
     )
 
 
-def build_plan(
-    *, root: Path, options: InitOptions, choose_checks_dir: Callable[[], str | None]
-) -> list[PlannedFile]:
-    """The files init would write; `choose_checks_dir` runs only for a new layout."""
-    plan: list[PlannedFile] = []
-    config_exists = (root / CONFIG_FILE_NAME).is_file()
-    configured_sources = (
-        resolve_config(start=root).values.sources if config_exists else {}
-    )
-    # Both checks name a local input error that is knowable here, so init
-    # reports it before it writes anything, in a dry run too. Pack selection
-    # alone cannot see a missing source until writing is over.
+def validate_requested_sources(config: ResolvedConfig, options: InitOptions) -> None:
+    """Name a local input error before init writes anything, in a dry run too."""
+    if options.packs:
+        # `add_packs` saves a new --source only after its fetch, so a retry must
+        # still accept one; only a conflict or an undeclared source fails here.
+        try:
+            selected = configure_sources(config, options.sources)
+            selected.values.packs = options.packs
+            group_selected_packs(selected)
+        except ConfigError as error:
+            raise InitError(str(error)) from error
+        return
+    if config.file is None:
+        return
     for source in options.sources:
-        if config_exists and configured_sources.get(source.name) != GitSource(
+        if config.values.sources.get(source.name) != GitSource(
             git=source.git, ref=source.ref
         ):
             raise InitError(
                 f"--source {source.name!r} does not match the existing layout. "
                 f"Declare the source in {CONFIG_FILE_NAME} and run 'rulepack packs lock'."
             )
-    declared_sources = set(configured_sources) | {
-        source.name for source in options.sources
-    }
-    for reference in options.packs:
-        if reference.source not in declared_sources:
-            raise InitError(
-                f"pack {reference.qualified!r}: no source named {reference.source!r}"
-            )
-    if config_exists:
+
+
+def build_plan(
+    *, root: Path, options: InitOptions, choose_checks_dir: Callable[[], str | None]
+) -> list[PlannedFile]:
+    """The files init would write; `choose_checks_dir` runs only for a new layout."""
+    plan: list[PlannedFile] = []
+    config = resolve_config(start=root)
+    validate_requested_sources(config, options)
+    if config.file is not None:
         logger.info("init: %s already exists", CONFIG_FILE_NAME)
     else:
-        sources = [] if options.selects_packs else options.sources
+        sources = [] if options.packs else options.sources
         plan.extend(
             plan_layout(root=root, checks_dir=choose_checks_dir(), sources=sources)
         )

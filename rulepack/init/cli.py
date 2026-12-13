@@ -167,7 +167,6 @@ def main(argv: list[str] | None = None) -> int:
             options=InitOptions(
                 sources=arguments.source,
                 packs=arguments.pack,
-                selects_packs=bool(arguments.pack),
                 pre_commit=arguments.pre_commit,
                 ci=arguments.ci,
                 poe=arguments.poe,

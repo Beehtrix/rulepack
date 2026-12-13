@@ -576,3 +576,50 @@ def test_init_names_an_undeclared_pack_source_when_it_is_a_dry_run(
     assert completed.returncode == 2
     assert "no source named 'missing'" in completed.stderr
     assert read_tree(git_repository) == {}
+
+
+def test_init_keeps_the_existing_files_when_a_pack_source_conflicts(
+    fresh_repository: Path,
+    source_url: str,
+    run_rulepack: Callable[..., subprocess.CompletedProcess[str]],
+) -> None:
+    (fresh_repository / ".rulepack.toml").write_text(
+        f'[sources.team]\ngit = "{source_url}"\nref = "main"\n', encoding="utf-8"
+    )
+    before = read_tree(fresh_repository)
+
+    completed = run_rulepack(
+        "init", "--yes", "--source", f"team={source_url}@v1",
+        "--pack", "team/python-core", "--ci", "github",
+        working_directory=fresh_repository,
+    )  # fmt: skip
+
+    assert completed.returncode == 2
+    assert "already configured differently" in completed.stderr
+    assert read_tree(fresh_repository) == before
+
+
+def test_init_finishes_the_pack_selection_when_rerun_after_a_failed_fetch(
+    fresh_repository: Path,
+    source_work: Path,
+    tmp_path: Path,
+    run_rulepack: Callable[..., subprocess.CompletedProcess[str]],
+) -> None:
+    bare = tmp_path / "later.git"
+    source = f"team={bare.as_uri()}@main"
+    failed = run_rulepack(
+        "init", "--yes", "--source", source, "--pack", "team/python-core",
+        working_directory=fresh_repository,
+    )  # fmt: skip
+    publish_source(source_work, bare)
+
+    retried = run_rulepack(
+        "init", "--yes", "--source", source, "--pack", "team/python-core",
+        working_directory=fresh_repository,
+    )  # fmt: skip
+
+    assert failed.returncode == 2
+    assert retried.returncode == 0, retried.stderr
+    config = tomllib.loads((fresh_repository / ".rulepack.toml").read_text())
+    assert config["packs"] == ["team/python-core"]
+    assert "[sources.team]" in (fresh_repository / "rulepack.lock").read_text()
