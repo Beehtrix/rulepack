@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v0.31.12 (2026-12-13)
+
+### Bug Fixes
+
+- **lint**: Scope changed scans to the active project
+  ([#318](https://github.com/justmatias/rulepack/pull/318),
+  [`2244948`](https://github.com/justmatias/rulepack/commit/2244948e9990b29249b0a0dc2dcd5df144ceece6))
+
+
 ## v0.31.11 (2026-12-13)
 
 ### Chores
