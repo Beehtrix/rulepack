@@ -554,3 +554,25 @@ def test_init_finishes_the_lock_when_rerun_after_a_failed_fetch(
     assert failed.returncode == 2
     assert retried.returncode == 0, retried.stderr
     assert "[sources.team]" in (fresh_repository / "rulepack.lock").read_text()
+
+
+def test_init_names_a_pack_source_that_is_not_declared_before_writing_anything(
+    run_init: Callable[..., subprocess.CompletedProcess[str]], git_repository: Path
+) -> None:
+    completed = run_init("--yes", "--pack", "missing/core", "--ci", "github")
+
+    assert completed.returncode == 2
+    assert "no source named 'missing'" in completed.stderr
+    assert read_tree(git_repository) == {}
+
+
+def test_init_dry_run_names_the_same_missing_source(
+    run_init: Callable[..., subprocess.CompletedProcess[str]], git_repository: Path
+) -> None:
+    completed = run_init(
+        "--yes", "--dry-run", "--pack", "missing/core", "--ci", "github"
+    )
+
+    assert completed.returncode == 2
+    assert "no source named 'missing'" in completed.stderr
+    assert read_tree(git_repository) == {}

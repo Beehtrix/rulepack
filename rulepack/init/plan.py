@@ -11,7 +11,13 @@ import tomlkit
 import yaml
 from pydantic import Field
 
-from rulepack.config import CONFIG_FILE_NAME, GitSource, StrictModel, resolve_config
+from rulepack.config import (
+    CONFIG_FILE_NAME,
+    GitSource,
+    PackReference,
+    StrictModel,
+    resolve_config,
+)
 from rulepack.packs import SourceArgument
 
 logger = logging.getLogger(__name__)
@@ -49,6 +55,9 @@ class PlannedFile(StrictModel):
 
 class InitOptions(StrictModel):
     sources: list[SourceArgument] = Field(description="The --source arguments.")
+    packs: list[PackReference] = Field(
+        default_factory=list, description="The --pack arguments."
+    )
     selects_packs: bool = Field(description="Whether --pack selects any packs.")
     pre_commit: bool = Field(description="Add the rulepack pre-commit hooks.")
     ci: Literal["github"] | None = Field(description="The CI workflow to write.")
@@ -253,17 +262,30 @@ def build_plan(
 ) -> list[PlannedFile]:
     """The files init would write; `choose_checks_dir` runs only for a new layout."""
     plan: list[PlannedFile] = []
-    if (root / CONFIG_FILE_NAME).is_file():
-        if options.sources and not options.selects_packs:
-            configured_sources = resolve_config(start=root).values.sources
-            for source in options.sources:
-                if configured_sources.get(source.name) != GitSource(
-                    git=source.git, ref=source.ref
-                ):
-                    raise InitError(
-                        f"--source {source.name!r} does not match the existing layout. "
-                        f"Declare the source in {CONFIG_FILE_NAME} and run 'rulepack packs lock'."
-                    )
+    config_exists = (root / CONFIG_FILE_NAME).is_file()
+    configured_sources = (
+        resolve_config(start=root).values.sources if config_exists else {}
+    )
+    # Both checks name a local input error that is knowable here, so init
+    # reports it before it writes anything, in a dry run too. Pack selection
+    # alone cannot see a missing source until writing is over.
+    for source in options.sources:
+        if config_exists and configured_sources.get(source.name) != GitSource(
+            git=source.git, ref=source.ref
+        ):
+            raise InitError(
+                f"--source {source.name!r} does not match the existing layout. "
+                f"Declare the source in {CONFIG_FILE_NAME} and run 'rulepack packs lock'."
+            )
+    declared_sources = set(configured_sources) | {
+        source.name for source in options.sources
+    }
+    for reference in options.packs:
+        if reference.source not in declared_sources:
+            raise InitError(
+                f"pack {reference.qualified!r}: no source named {reference.source!r}"
+            )
+    if config_exists:
         logger.info("init: %s already exists", CONFIG_FILE_NAME)
     else:
         sources = [] if options.selects_packs else options.sources
