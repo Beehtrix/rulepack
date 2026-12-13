@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## v0.31.16 (2026-12-13)
+
+### Bug Fixes
+
+- **lint**: Reject unknown overrides when no packs are selected
+  ([#323](https://github.com/justmatias/rulepack/pull/323),
+  [`af9c2c4`](https://github.com/justmatias/rulepack/commit/af9c2c4a32e155439b5c38af6a86df7f44a85738))
+
+### Refactoring
+
+- **packs**: Validate update packs once for preview and apply
+  ([#325](https://github.com/justmatias/rulepack/pull/325),
+  [`70b2ccb`](https://github.com/justmatias/rulepack/commit/70b2ccbc21eec101b5a8d02bac54b222c311ba6c))
+
+
 ## v0.31.15 (2026-12-13)
 
 ### Bug Fixes
