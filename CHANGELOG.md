@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v0.31.10 (2026-12-13)
+
+### Bug Fixes
+
+- **packs**: Validate locked sources and test Git argument handling
+  ([#308](https://github.com/justmatias/rulepack/pull/308),
+  [`52d02c3`](https://github.com/justmatias/rulepack/commit/52d02c3ce798bb9740da0ec3633629719ef61746))
+
+
 ## v0.31.9 (2026-12-13)
 
 ### Bug Fixes
