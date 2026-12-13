@@ -2,6 +2,41 @@
 
 <!-- version list -->
 
+## v0.31.9 (2026-12-13)
+
+### Bug Fixes
+
+- **packs**: Report invalid Git sources before fetching
+  ([#305](https://github.com/justmatias/rulepack/pull/305),
+  [`0464304`](https://github.com/justmatias/rulepack/commit/0464304436ec371f7968cba6b8a0877495096bd7))
+
+### Chores
+
+- **packs**: Upgrade rule sources ([#307](https://github.com/justmatias/rulepack/pull/307),
+  [`9fd7ee0`](https://github.com/justmatias/rulepack/commit/9fd7ee0af61388ecdb13a98a7c1871c62faefc3f))
+
+- **packs**: Upgrade rule sources ([#305](https://github.com/justmatias/rulepack/pull/305),
+  [`0464304`](https://github.com/justmatias/rulepack/commit/0464304436ec371f7968cba6b8a0877495096bd7))
+
+### Continuous Integration
+
+- Check complexity and duplication against the PR base
+  ([#307](https://github.com/justmatias/rulepack/pull/307),
+  [`9fd7ee0`](https://github.com/justmatias/rulepack/commit/9fd7ee0af61388ecdb13a98a7c1871c62faefc3f))
+
+- Publish Rulepack findings and check Python duplication
+  ([#307](https://github.com/justmatias/rulepack/pull/307),
+  [`9fd7ee0`](https://github.com/justmatias/rulepack/commit/9fd7ee0af61388ecdb13a98a7c1871c62faefc3f))
+
+- Publish validated Rulepack findings to GitHub code scanning
+  ([#307](https://github.com/justmatias/rulepack/pull/307),
+  [`9fd7ee0`](https://github.com/justmatias/rulepack/commit/9fd7ee0af61388ecdb13a98a7c1871c62faefc3f))
+
+- Replace the custom quality report with a required jscpd check
+  ([#307](https://github.com/justmatias/rulepack/pull/307),
+  [`9fd7ee0`](https://github.com/justmatias/rulepack/commit/9fd7ee0af61388ecdb13a98a7c1871c62faefc3f))
+
+
 ## v0.31.8 (2026-12-13)
 
 ### Bug Fixes
