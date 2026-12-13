@@ -2,6 +2,77 @@
 
 <!-- version list -->
 
+## v0.31.11 (2026-12-13)
+
+### Chores
+
+- **lint**: Reject real clock reads in test modules
+  ([#314](https://github.com/justmatias/rulepack/pull/314),
+  [`0e47b97`](https://github.com/justmatias/rulepack/commit/0e47b97b388c65c322ddece918cfa9b144838b51))
+
+### Continuous Integration
+
+- Cache pre-commit hook environments in the lint job
+  ([#311](https://github.com/justmatias/rulepack/pull/311),
+  [`3c860c9`](https://github.com/justmatias/rulepack/commit/3c860c9bbe9a39cd2e31f586b179d74053ca2c49))
+
+- Cancel superseded pull request runs ([#312](https://github.com/justmatias/rulepack/pull/312),
+  [`aec9b6f`](https://github.com/justmatias/rulepack/commit/aec9b6f648b6f16bfd319e6b69d2b5b28b99bc1a))
+
+- Enforce coverage only in the tests job ([#310](https://github.com/justmatias/rulepack/pull/310),
+  [`339d02e`](https://github.com/justmatias/rulepack/commit/339d02e661207ec6270ca7193dc1500348c4bd3a))
+
+- Lint version-specific hooks on each Python version
+  ([#313](https://github.com/justmatias/rulepack/pull/313),
+  [`5853e62`](https://github.com/justmatias/rulepack/commit/5853e62bc31928ba9da9740212ad3182fd3bd5c5))
+
+- Name the runner OS in the pre-commit cache key
+  ([#315](https://github.com/justmatias/rulepack/pull/315),
+  [`f933cb0`](https://github.com/justmatias/rulepack/commit/f933cb0a384aa360f754dd8db53861a85e5c54eb))
+
+- Run version-independent lint hooks on one Python version
+  ([#313](https://github.com/justmatias/rulepack/pull/313),
+  [`5853e62`](https://github.com/justmatias/rulepack/commit/5853e62bc31928ba9da9740212ad3182fd3bd5c5))
+
+- Type-check with mypy on every supported Python version
+  ([#313](https://github.com/justmatias/rulepack/pull/313),
+  [`5853e62`](https://github.com/justmatias/rulepack/commit/5853e62bc31928ba9da9740212ad3182fd3bd5c5))
+
+### Documentation
+
+- **agents**: Cite lint and CI checks instead of restating them
+  ([#314](https://github.com/justmatias/rulepack/pull/314),
+  [`0e47b97`](https://github.com/justmatias/rulepack/commit/0e47b97b388c65c322ddece918cfa9b144838b51))
+
+- **agents**: Trim agent rules that checks already enforce
+  ([#314](https://github.com/justmatias/rulepack/pull/314),
+  [`0e47b97`](https://github.com/justmatias/rulepack/commit/0e47b97b388c65c322ddece918cfa9b144838b51))
+
+- **agents**: Verify documented examples before merging
+  ([#314](https://github.com/justmatias/rulepack/pull/314),
+  [`0e47b97`](https://github.com/justmatias/rulepack/commit/0e47b97b388c65c322ddece918cfa9b144838b51))
+
+- **skills**: Defer to the repo pull request template in open-pr
+  ([#314](https://github.com/justmatias/rulepack/pull/314),
+  [`0e47b97`](https://github.com/justmatias/rulepack/commit/0e47b97b388c65c322ddece918cfa9b144838b51))
+
+- **skills**: Name the repo's lint command in lean
+  ([#314](https://github.com/justmatias/rulepack/pull/314),
+  [`0e47b97`](https://github.com/justmatias/rulepack/commit/0e47b97b388c65c322ddece918cfa9b144838b51))
+
+### Performance Improvements
+
+- **packs**: Refresh each Git URL once when locking sources
+  ([#316](https://github.com/justmatias/rulepack/pull/316),
+  [`8115576`](https://github.com/justmatias/rulepack/commit/8115576b7d2fb7d5d70d37439ada36bffcaffa25))
+
+### Refactoring
+
+- **packs**: Build selected and source-linted packs in one place
+  ([#317](https://github.com/justmatias/rulepack/pull/317),
+  [`a82fbf7`](https://github.com/justmatias/rulepack/commit/a82fbf72e4e8934ac7dbb258721d75f80b0d90cb))
+
+
 ## v0.31.10 (2026-12-13)
 
 ### Bug Fixes
