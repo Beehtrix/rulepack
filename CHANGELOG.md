@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v0.31.14 (2026-12-13)
+
+### Bug Fixes
+
+- **init**: Append pre-commit hooks before a YAML document end
+  ([#321](https://github.com/justmatias/rulepack/pull/321),
+  [`bf1ffc0`](https://github.com/justmatias/rulepack/commit/bf1ffc070892887a9895eaf7d8fbd7825900d14f))
+
+
 ## v0.31.13 (2026-12-13)
 
 ### Bug Fixes
