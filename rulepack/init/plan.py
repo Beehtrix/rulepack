@@ -57,9 +57,7 @@ class PlannedFile(StrictModel):
 
 class InitOptions(StrictModel):
     sources: list[SourceArgument] = Field(description="The --source arguments.")
-    packs: list[PackReference] = Field(
-        default_factory=list, description="The --pack arguments."
-    )
+    packs: list[PackReference] = Field(description="The --pack arguments.")
     pre_commit: bool = Field(description="Add the rulepack pre-commit hooks.")
     ci: Literal["github"] | None = Field(description="The CI workflow to write.")
     poe: bool = Field(description="Add the rulepack poe tasks.")
@@ -265,7 +263,7 @@ def validate_requested_sources(config: ResolvedConfig, options: InitOptions) -> 
         # still accept one; only a conflict or an undeclared source fails here.
         try:
             selected = configure_sources(config, options.sources)
-            selected.values.packs = options.packs
+            selected.values.packs = [*config.values.packs, *options.packs]
             group_selected_packs(selected)
         except ConfigError as error:
             raise InitError(str(error)) from error

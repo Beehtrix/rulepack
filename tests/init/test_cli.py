@@ -556,37 +556,36 @@ def test_init_finishes_the_lock_when_rerun_after_a_failed_fetch(
     assert "[sources.team]" in (fresh_repository / "rulepack.lock").read_text()
 
 
-def test_init_names_an_undeclared_pack_source_when_it_would_write_a_workflow(
-    run_init: Callable[..., subprocess.CompletedProcess[str]], git_repository: Path
+@pytest.mark.usefixtures("_write_pack_config")
+def test_init_writes_nothing_when_a_pack_source_is_undeclared(
+    *,
+    run_init: Callable[..., subprocess.CompletedProcess[str]],
+    git_repository: Path,
+    init_flags: tuple[str, ...],
+    requested_pack: str,
 ) -> None:
-    completed = run_init("--yes", "--pack", "missing/core", "--ci", "github")
+    before = read_tree(git_repository)
 
-    assert completed.returncode == 2
-    assert "no source named 'missing'" in completed.stderr
-    assert read_tree(git_repository) == {}
-
-
-def test_init_names_an_undeclared_pack_source_when_it_is_a_dry_run(
-    run_init: Callable[..., subprocess.CompletedProcess[str]], git_repository: Path
-) -> None:
     completed = run_init(
-        "--yes", "--dry-run", "--pack", "missing/core", "--ci", "github"
+        "--yes", "--pack", requested_pack, "--ci", "github", *init_flags
     )
 
     assert completed.returncode == 2
     assert "no source named 'missing'" in completed.stderr
-    assert read_tree(git_repository) == {}
+    assert read_tree(git_repository) == before
 
 
 def test_init_keeps_the_existing_files_when_a_pack_source_conflicts(
+    *,
     fresh_repository: Path,
     source_url: str,
     run_rulepack: Callable[..., subprocess.CompletedProcess[str]],
 ) -> None:
-    (fresh_repository / ".rulepack.toml").write_text(
-        f'[sources.team]\ngit = "{source_url}"\nref = "main"\n', encoding="utf-8"
-    )
-    before = read_tree(fresh_repository)
+    config_path = fresh_repository / ".rulepack.toml"
+    original = f'[sources.team]\r\ngit = "{source_url}"\r\nref = "main"\r\n'.encode()
+    config_path.write_bytes(original)
+    workflow = fresh_repository / ".github/workflows/rulepack.yml"
+    assert not workflow.exists()
 
     completed = run_rulepack(
         "init", "--yes", "--source", f"team={source_url}@v1",
@@ -596,30 +595,47 @@ def test_init_keeps_the_existing_files_when_a_pack_source_conflicts(
 
     assert completed.returncode == 2
     assert "already configured differently" in completed.stderr
-    assert read_tree(fresh_repository) == before
+    assert config_path.read_bytes() == original
+    assert not workflow.exists()
 
 
 def test_init_finishes_the_pack_selection_when_rerun_after_a_failed_fetch(
+    *,
     fresh_repository: Path,
     source_work: Path,
     tmp_path: Path,
     run_rulepack: Callable[..., subprocess.CompletedProcess[str]],
 ) -> None:
     bare = tmp_path / "later.git"
-    source = f"team={bare.as_uri()}@main"
-    failed = run_rulepack(
-        "init", "--yes", "--source", source, "--pack", "team/python-core",
-        working_directory=fresh_repository,
+    arguments = (
+        "init", "--yes", "--source", f"team={bare.as_uri()}@main",
+        "--pack", "team/python-core",
     )  # fmt: skip
+    config_path = fresh_repository / ".rulepack.toml"
+    lock_path = fresh_repository / "rulepack.lock"
+    assert not config_path.exists()
+    assert not lock_path.exists()
+
+    failed = run_rulepack(*arguments, working_directory=fresh_repository)
+    assert failed.returncode == 2
+    initial = tomllib.loads(config_path.read_bytes().decode())
+    assert "sources" not in initial
+    assert not initial.get("packs")
+    assert not lock_path.exists()
     publish_source(source_work, bare)
 
-    retried = run_rulepack(
-        "init", "--yes", "--source", source, "--pack", "team/python-core",
-        working_directory=fresh_repository,
-    )  # fmt: skip
+    retried = run_rulepack(*arguments, working_directory=fresh_repository)
 
-    assert failed.returncode == 2
     assert retried.returncode == 0, retried.stderr
-    config = tomllib.loads((fresh_repository / ".rulepack.toml").read_text())
+    config_bytes = config_path.read_bytes()
+    lock_bytes = lock_path.read_bytes()
+    config = tomllib.loads(config_bytes.decode())
+    assert config["sources"]["team"] == {"git": bare.as_uri(), "ref": "main"}
     assert config["packs"] == ["team/python-core"]
-    assert "[sources.team]" in (fresh_repository / "rulepack.lock").read_text()
+    assert b"[sources.team]" in lock_bytes
+
+    repeated = run_rulepack(*arguments, working_directory=fresh_repository)
+
+    assert repeated.returncode == 0, repeated.stderr
+    assert config_path.read_bytes() == config_bytes
+    assert lock_path.read_bytes() == lock_bytes
