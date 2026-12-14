@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v0.31.17 (2026-12-14)
+
+### Bug Fixes
+
+- **lint**: Keep pack checks when the local rule file is ignored
+  ([#326](https://github.com/justmatias/rulepack/pull/326),
+  [`02a6c7e`](https://github.com/justmatias/rulepack/commit/02a6c7ed941e4f535d3013b3a5409d7271ac6f5a))
+
+
 ## v0.31.16 (2026-12-13)
 
 ### Bug Fixes
